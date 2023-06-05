@@ -2,7 +2,7 @@
 假设A actor中每次调用Timeout()就会向定时器线程发送一个定时器消息，在定时器超时时就会向A actor发送一个超时消息；如果B actor也向A actor发送一个文本消息，在没有判断该消息是否是超时消息时又调用一次Timeout()函数，那么就相当于又一次设置超时。解决该问题的方法就是A服务收到消息时判断是否是超时消息，如果是再调用Timeout()函数。
 - 错误示例：
 ```c
-void Proc(std::shared_ptr<Msg>& msg) override {
+void Proc(const std::shared_ptr<const Msg>& msg) override {
     /* 设置下一次超时时间 100 * 10 ms */
     Timeout("1s", 100);
     // TODO...
@@ -10,7 +10,7 @@ void Proc(std::shared_ptr<Msg>& msg) override {
 ```
 - 正确示例：
 ```c
-void Proc(std::shared_ptr<Msg>& msg) override {
+void Proc(const std::shared_ptr<const Msg>& msg) override {
     if (msg->GetType() == "TIMER") {
         /* 设置下一次超时时间 100 * 10 ms */
         Timeout(100);
